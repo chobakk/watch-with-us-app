@@ -1,3 +1,3 @@
-- The play and pause buttons fade again while a film plays.
-- New since 0.4: **Check for updates**, in You.
-- The download is a third as big.
+- New on the home screen: **Watch from a link**. Paste a video's address and open a room with it.
+- Paste a film's page from Wikimedia Commons, and choose the quality.
+- `.m3u8` links offer the qualities they hold, and no longer show the film in a corner of the screen.
