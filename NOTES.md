@@ -1,0 +1,3 @@
+- The play and pause buttons fade again while a film plays.
+- New since 0.4: **Check for updates**, in You.
+- The download is a third as big.
