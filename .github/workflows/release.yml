@@ -1,0 +1,28 @@
+# Each app file that arrives on main becomes a release, which phones find through "Check for updates".
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: ['WatchWithUs-*.apk']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the file and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNER: 06076d60661df727c11d83fe97acf7da6ecdca353abbe3912d0d6b1ce6fa1d73
+        run: |
+          set -euo pipefail
+          apk=$(ls WatchWithUs-*.apk | sort -V | tail -1)
+          version=${apk#WatchWithUs-}; version=${version%.apk}
+          [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]]
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # Phones refuse a file with another key, and one whose version is not what its name says would be offered for ever.
+          "$tools/apksigner" verify --print-certs "$apk" | grep -F "SHA-256 digest: $SIGNER"
+          "$tools/aapt2" dump badging "$apk" | grep -F "package: name='com.watchwithus.app'" | grep -F "versionName='$version'"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" >/dev/null 2>&1; then echo "v$version is out already."; exit 0; fi
+          gh release create "v$version" "$apk" --target "$GITHUB_SHA" --latest --title "Watch With Us $version" --notes-file NOTES.md
